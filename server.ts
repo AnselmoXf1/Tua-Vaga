@@ -8,7 +8,14 @@ import { createApp } from './server/app.ts';
 async function startServer() {
   const app = await createApp();
 
-  if (!env.isProduction) {
+  // No Render (produção) nunca usamos o servidor de dev do Vite: ele bloqueia
+  // hosts que não sejam localhost, causando "Blocked request" no api.tuavaga.site.
+  const useViteDev =
+    process.env.NODE_ENV !== 'production' &&
+    process.env.RENDER !== 'true' &&
+    process.env.RENDER_EXTERNAL_URL === undefined;
+
+  if (useViteDev) {
     const vite = await createViteServer({
       server: { middlewareMode: true },
       appType: 'spa',

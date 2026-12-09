@@ -34,6 +34,7 @@ export default defineConfig(() => {
       },
     },
     server: {
+      allowedHosts: ['tuavaga.site', 'www.tuavaga.site', 'api.tuavaga.site'],
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modify—file watching is disabled to prevent flickering during agent edits.
       hmr: process.env.DISABLE_HMR !== 'true',

@@ -15,6 +15,18 @@ interface AdminAuthContextValue {
 
 const AdminAuthContext = createContext<AdminAuthContextValue | null>(null);
 
+// Flag local (não sensível) para sabermos se já houve login nesta máquina e
+// valer a pena sondar /auth/me. Evita um 401 em todas as visitas anónimas.
+const ADMIN_SESSION_FLAG = 'tuavaga_admin_had_session';
+
+export function hasSessionFlag(): boolean {
+  try {
+    return window.localStorage.getItem(ADMIN_SESSION_FLAG) === '1';
+  } catch {
+    return false;
+  }
+}
+
 export function AdminAuthProvider({ children }: { children: ReactNode }) {
   const [admin, setAdmin] = useState<AdminProfile | null>(null);
   const [loading, setLoading] = useState(true);
@@ -32,9 +44,17 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
       setEnvManaged(statusRes.data.data.envManaged);
 
       try {
-        const meRes = await api.get<{ success: boolean; data: { admin: AdminProfile } }>('/auth/me');
-        setAdmin(meRes.data.data.admin);
+        if (hasSessionFlag()) {
+          const meRes = await api.get<{ success: boolean; data: { admin: AdminProfile } }>('/auth/me');
+          setAdmin(meRes.data.data.admin);
+        } else {
+          setAdmin(null);
+        }
       } catch {
+        // Sessão expirada/inválida — limpa a flag para não repetir a sonda.
+        try {
+          window.localStorage.removeItem('tuavaga_admin_had_session');
+        } catch {}
         setAdmin(null);
       }
     } finally {
@@ -52,6 +72,9 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
       data: { admin: AdminProfile; token: string };
     }>('/auth/login', { email, password });
     setInMemoryAuthToken(res.data.data.token);
+    try {
+      window.localStorage.setItem('tuavaga_admin_had_session', '1');
+    } catch {}
     setAdmin(res.data.data.admin);
     setNeedsSetup(false);
   }, []);
@@ -62,6 +85,9 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
       data: { admin: AdminProfile; token: string };
     }>('/auth/setup', { name, email, password });
     setInMemoryAuthToken(res.data.data.token);
+    try {
+      window.localStorage.setItem('tuavaga_admin_had_session', '1');
+    } catch {}
     setAdmin(res.data.data.admin);
     setNeedsSetup(false);
   }, []);
@@ -71,6 +97,9 @@ export function AdminAuthProvider({ children }: { children: ReactNode }) {
       await api.post('/auth/logout');
     } finally {
       setInMemoryAuthToken(null);
+      try {
+        window.localStorage.removeItem('tuavaga_admin_had_session');
+      } catch {}
       setAdmin(null);
     }
   }, []);
