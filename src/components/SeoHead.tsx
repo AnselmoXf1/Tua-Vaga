@@ -1,4 +1,5 @@
 import { useEffect } from 'react';
+import { resolveApiUrl } from '../lib/api.ts';
 
 interface SeoHeadProps {
   title: string;
@@ -27,11 +28,7 @@ export function SeoHead({
 }: SeoHeadProps) {
   useEffect(() => {
     const fullUrl = `${window.location.origin}${window.location.pathname}`;
-    const resolvedImage = image
-      ? image.startsWith('http')
-        ? image
-        : `${window.location.origin}${image}`
-      : `${window.location.origin}/src/assets/images/og_tuavaga_share_1796806691642.jpg`;
+    const resolvedImage = resolveApiUrl(image) || `${window.location.origin}/src/assets/images/og_tuavaga_share_1796806691642.jpg`;
 
     document.title = title;
     upsertMeta('meta[name="description"]', 'name', 'description', description);

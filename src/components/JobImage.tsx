@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { Building2 } from 'lucide-react';
+import { resolveApiUrl } from '../lib/api.ts';
 
 interface JobImageProps {
   src: string | null | undefined;
@@ -10,6 +11,7 @@ interface JobImageProps {
 
 export function JobImage({ src, alt, organization, className = '' }: JobImageProps) {
   const [failed, setFailed] = useState(false);
+  const resolvedSrc = resolveApiUrl(src);
 
   const initials = organization
     .split(/\s+/)
@@ -18,7 +20,7 @@ export function JobImage({ src, alt, organization, className = '' }: JobImagePro
     .map((w) => w[0]?.toUpperCase() || '')
     .join('');
 
-  if (!src || failed) {
+  if (!resolvedSrc || failed) {
     return (
       <div
         className={`flex flex-col items-center justify-center bg-gradient-to-br from-[#12345A] to-[#1769D2] text-white select-none ${className}`}
@@ -40,7 +42,7 @@ export function JobImage({ src, alt, organization, className = '' }: JobImagePro
 
   return (
     <img
-      src={src}
+      src={resolvedSrc}
       alt={alt}
       referrerPolicy="no-referrer"
       loading="lazy"

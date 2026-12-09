@@ -35,3 +35,16 @@ export function extractApiError(error: unknown, fallback = 'Ocorreu um erro ines
   }
   return fallback;
 }
+
+/**
+ * Resolve URLs relativas de media (ex.: "/api/v1/uploads/media/x.jpg" ou
+ * "/uploads/x.jpg") contra a base da API, para funcionarem tanto no
+ * frontend (tuavaga.site) como em desenvolvimento local.
+ */
+export function resolveApiUrl(url: string | null | undefined): string | null {
+  if (!url) return null;
+  if (/^https?:\/\//i.test(url)) return url;
+  if (!url.startsWith('/')) return url;
+  const base = (import.meta.env.VITE_API_URL as string | undefined)?.trim().replace(/\/+$/, '');
+  return base ? `${base}${url}` : url;
+}
