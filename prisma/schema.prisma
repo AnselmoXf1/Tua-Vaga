@@ -1,0 +1,110 @@
+// Schema Prisma de referência para implantação PostgreSQL em produção
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum AdminRole {
+  ADMIN
+  SUPER_ADMIN
+}
+
+enum OpportunityType {
+  EMPREGO
+  ESTAGIO
+  BOLSA
+  CONSULTORIA
+  VOLUNTARIADO
+}
+
+enum WorkMode {
+  PRESENCIAL
+  REMOTO
+  HIBRIDO
+}
+
+enum JobStatus {
+  DRAFT
+  PUBLISHED
+  CLOSED
+  ARCHIVED
+}
+
+model AdminUser {
+  id           String    @id @default(cuid())
+  name         String
+  email        String    @unique
+  passwordHash String
+  role         AdminRole @default(ADMIN)
+  createdAt    DateTime  @default(now())
+  updatedAt    DateTime  @updatedAt
+}
+
+model Category {
+  id          String  @id @default(cuid())
+  name        String  @unique
+  slug        String  @unique
+  description String?
+  isActive    Boolean @default(true)
+  jobs        Job[]
+
+  @@index([isActive])
+}
+
+model Job {
+  id                  String          @id @default(cuid())
+  title               String
+  slug                String          @unique
+  organization        String
+  description         String
+  imageUrl            String?
+  applicationUrl      String
+  categoryId          String
+  category            Category        @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  province            String
+  location            String
+  opportunityType     OpportunityType @default(EMPREGO)
+  workMode            WorkMode        @default(PRESENCIAL)
+  salary              String?
+  requirements        String
+  responsibilities    String
+  requiredDocuments   String?
+  applicationDeadline DateTime?
+  isFeatured          Boolean         @default(false)
+  status              JobStatus       @default(DRAFT)
+  publishedAt         DateTime?
+  createdAt           DateTime        @default(now())
+  updatedAt           DateTime        @updatedAt
+  views               JobView[]
+
+  @@index([status, publishedAt])
+  @@index([categoryId])
+  @@index([province])
+  @@index([opportunityType])
+  @@index([isFeatured])
+}
+
+model JobView {
+  id          String   @id @default(cuid())
+  jobId       String
+  job         Job      @relation(fields: [jobId], references: [id], onDelete: Cascade)
+  viewedAt    DateTime @default(now())
+  sessionHash String
+
+  @@index([jobId, viewedAt])
+  @@unique([jobId, sessionHash])
+}
+
+model SiteSettings {
+  id           String   @id @default("default")
+  siteName     String   @default("Tuavaga.site")
+  logoUrl      String?
+  contactEmail String   @default("Info.bluevisionsolutions@gmail.com")
+  whatsapp     String   @default("878157366")
+  socialLinks  Json     @default("{}")
+  updatedAt    DateTime @updatedAt
+}

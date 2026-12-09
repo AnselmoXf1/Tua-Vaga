@@ -1,0 +1,19 @@
+[build]
+  command = "npm run build"
+  publish = "dist"
+
+[build.environment]
+  NODE_VERSION = "22"
+  VITE_API_URL = "https://api.tuavaga.site"
+
+# SPA fallback: todas as rotas servem o index.html do React Router
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+# O backend não está no Netlify; API vive no Render (api.tuavaga.site)
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Frame-Options = "SAMEORIGIN"

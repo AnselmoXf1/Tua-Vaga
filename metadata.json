@@ -1,0 +1,6 @@
+{
+  "name": "Tuavaga.site",
+  "description": "Portal digital de divulgação de oportunidades de emprego, estágios e carreiras em Moçambique.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

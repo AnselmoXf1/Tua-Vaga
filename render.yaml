@@ -1,0 +1,43 @@
+services:
+  - type: web
+    name: tuavaga-api
+    runtime: node
+    plan: free
+    region: ohio
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /api/v1/health
+    envVars:
+      - key: NODE_VERSION
+        value: "22"
+      - key: NODE_ENV
+        value: production
+      # Valores secretos: definir no dashboard do Render, não no repositório
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        sync: false
+      - key: AWS_ENDPOINT_URL_S3
+        sync: false
+      - key: AWS_ACCESS_KEY_ID
+        sync: false
+      - key: AWS_SECRET_ACCESS_KEY
+        sync: false
+      - key: AWS_REGION
+        value: us-east-2
+      - key: AWS_S3_BUCKET
+        sync: false
+      - key: APP_URL
+        value: https://tuavaga.site
+      - key: FRONTEND_URL
+        value: https://tuavaga.site
+      - key: BACKEND_URL
+        value: https://api.tuavaga.site
+      - key: COOKIE_DOMAIN
+        value: .tuavaga.site
+      - key: ADMIN_NAME
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
+      - key: ADMIN_PASSWORD
+        sync: false
