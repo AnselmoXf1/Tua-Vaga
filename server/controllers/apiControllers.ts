@@ -220,7 +220,7 @@ export async function deleteCategoryController(req: Request, res: Response, next
   }
 }
 
-// --- UPLOADS CONTROLLERS ---
+// --- UPLOADS CONTROLLER ---
 export async function uploadImageController(req: Request, res: Response, next: NextFunction) {
   try {
     if (!req.file) {
@@ -228,19 +228,6 @@ export async function uploadImageController(req: Request, res: Response, next: N
     }
     const result = await uploadService.uploadImageAsset(req.file);
     res.status(201).json({ success: true, data: result });
-  } catch (err) {
-    next(err);
-  }
-}
-
-export async function getS3MediaController(req: Request, res: Response, next: NextFunction) {
-  try {
-    const key = String(req.params.key || '');
-    const asset = await uploadService.getS3MediaAsset(key);
-    res.setHeader('Content-Type', asset.contentType);
-    res.setHeader('Cache-Control', 'public, max-age=31536000, immutable');
-    res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.send(asset.body);
   } catch (err) {
     next(err);
   }

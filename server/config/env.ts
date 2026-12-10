@@ -38,19 +38,30 @@ export const env = {
   get databaseUrl(): string {
     return resolveDatabaseUrl();
   },
-  get s3() {
+  get cloudinary() {
+    const url = process.env.CLOUDINARY_URL?.trim() || '';
+    if (url.startsWith('cloudinary://')) {
+      try {
+        const parsed = new URL(url.replace(/^cloudinary:\/\//, 'https://'));
+        const cloudName = parsed.hostname;
+        const apiKey = decodeURIComponent(parsed.username || '');
+        const apiSecret = decodeURIComponent(parsed.password || '');
+        if (cloudName && apiKey && apiSecret) {
+          return { cloudName, apiKey, apiSecret };
+        }
+      } catch {
+        // URL malformada — cai nas variáveis discretas abaixo.
+      }
+    }
     return {
-      endpoint: process.env.AWS_ENDPOINT_URL_S3?.trim() || '',
-      accessKeyId: process.env.AWS_ACCESS_KEY_ID?.trim() || '',
-      secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY?.trim() || '',
-      region: process.env.AWS_REGION?.trim() || 'us-east-2',
-      bucket: process.env.AWS_S3_BUCKET?.trim() || 'tuavaga-media',
-      publicUrl: (process.env.AWS_S3_PUBLIC_URL?.trim() || '').replace(/\/+$/, ''),
+      cloudName: process.env.CLOUDINARY_CLOUD_NAME?.trim() || '',
+      apiKey: process.env.CLOUDINARY_API_KEY?.trim() || '',
+      apiSecret: process.env.CLOUDINARY_API_SECRET?.trim() || '',
     };
   },
-  get isS3Configured(): boolean {
-    const s3 = this.s3;
-    return Boolean(s3.endpoint && s3.accessKeyId && s3.secretAccessKey && s3.bucket);
+  get isCloudinaryConfigured(): boolean {
+    const c = this.cloudinary;
+    return Boolean(c.cloudName && c.apiKey && c.apiSecret);
   },
   adminBootstrap: {
     name: process.env.ADMIN_NAME?.trim() || 'Administrador Tuavaga',

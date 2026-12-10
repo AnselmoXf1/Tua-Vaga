@@ -7,7 +7,7 @@
 | Frontend (React/Vite) | Netlify | Free | `tuavaga.site` |
 | Backend (Express/tsx) | Render | Free | `api.tuavaga.site` |
 | PostgreSQL | Neon | Free | via `DATABASE_URL` |
-| Imagens (S3) | Neon Storage | Free | via credenciais `AWS_*` |
+| Imagens | Cloudinary | Free | via `CLOUDINARY_URL` |
 
 ## 1. Pré-requisitos
 
@@ -31,11 +31,7 @@ NODE_ENV=production
 NODE_VERSION=22
 DATABASE_URL=postgresql://neondb_owner:...@ep-holy-leaf-bd4diyta-pooler.c-8.us-east-2.aws.neon.tech/neondb?sslmode=require&channel_binding=require
 JWT_SECRET=(o valor do .env local)
-AWS_ENDPOINT_URL_S3=https://br-long-union-bdeimfm9.storage.c-8.us-east-2.aws.neon.tech
-AWS_ACCESS_KEY_ID=nak_live_...
-AWS_SECRET_ACCESS_KEY=nsk_live_...
-AWS_REGION=us-east-2
-AWS_S3_BUCKET=tuavaga-media
+CLOUDINARY_URL=cloudinary://api_key:api_secret@cloud_name
 APP_URL=https://tuavaga.site
 FRONTEND_URL=https://tuavaga.site
 BACKEND_URL=https://api.tuavaga.site
@@ -52,7 +48,7 @@ ADMIN_PASSWORD=(a tua password de admin)
 
 Notas sobre o plano grátis do Render:
 - O serviço "adormece" após 15 min sem tráfego; a primeira visita depois demora ~30–60s a acordar (cold start). Aceitável para começar.
-- Disco é efémero — uploads locais seriam perdidos, mas com o Neon Storage (S3) configurado as imagens ficam no S3, portanto não há problema.
+- Disco é efémero — uploads locais seriam perdidos, mas com o Cloudinary configurado as imagens ficam alojadas lá (CDN `res.cloudinary.com`), portanto não há problema.
 
 ## 3. Frontend no Netlify
 
@@ -79,5 +75,5 @@ Notas sobre o plano grátis do Render:
 
 - **CORS:** o backend já autoriza `tuavaga.site`, `www.tuavaga.site` e `api.tuavaga.site`.
 - **Render free adormece:** primeira chamada após inatividade é lenta. Podes mitigar com um ping periódico (ex.: cron-job.org a chamar `/api/v1/health` a cada 10 min), mas isso consome as 750 h/mês grátis de instância — com 1 serviço está dentro do limite.
-- **Bucket S3:** o bucket `tuavaga-media` tem de existir na Neon Storage (console Neon → Storage → criar bucket). Se usares outro nome, ajusta `AWS_S3_BUCKET`.
+- **Cloudinary:** cria a conta em cloudinary.com (plano free). No Dashboard copia o `CLOUDINARY_URL` (cloudinary://api_key:api_secret@cloud_name) e define-o como variável de ambiente no Render.
 - **Migrations:** o schema é criado automaticamente no arranque (`CREATE TABLE IF NOT EXISTS`) — ao primeiro deploy o Render inicializa a base Neon.

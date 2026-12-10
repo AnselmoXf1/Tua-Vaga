@@ -33,7 +33,6 @@ router.get('/jobs', ctrl.listPublicJobsController);
 router.get('/jobs/:slug', ctrl.getPublicJobBySlugController);
 router.get('/categories', ctrl.listPublicCategoriesController);
 router.get('/settings', ctrl.getPublicSettingsController);
-router.get('/uploads/media/:key', ctrl.getS3MediaController);
 router.post('/contact', authLimiter, ctrl.submitContactController);
 
 // Protected admin routes

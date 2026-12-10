@@ -28,7 +28,6 @@ export function isValidImageReference(value: string): boolean {
   if (!value) return true;
   if (
     value.startsWith('/uploads/') ||
-    value.startsWith('/api/v1/uploads/media/') ||
     value.startsWith('/src/assets/') ||
     value.startsWith('/assets/')
   ) {

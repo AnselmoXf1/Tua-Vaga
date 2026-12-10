@@ -56,6 +56,11 @@ describe('Tuavaga.site API & Business Rules', () => {
   before(async () => {
     tempDbPath = path.join(os.tmpdir(), `tuavaga-test-${Date.now()}.sqlite`);
     process.env.TUAVAGA_DB_PATH = tempDbPath;
+    // Forçar o provedor de storage local nos testes (não tocar na conta Cloudinary)
+    delete process.env.CLOUDINARY_URL;
+    delete process.env.CLOUDINARY_CLOUD_NAME;
+    delete process.env.CLOUDINARY_API_KEY;
+    delete process.env.CLOUDINARY_API_SECRET;
     delete process.env.ADMIN_EMAIL;
     delete process.env.ADMIN_PASSWORD;
     await resetDbForTests();

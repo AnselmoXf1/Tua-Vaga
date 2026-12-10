@@ -16,7 +16,7 @@ export async function createApp(): Promise<Express> {
   // Inicializar schema da base de dados (Neon PostgreSQL ou SQLite local) e categorias iniciais
   await getDb();
 
-  // Segurança HTTP com Helmet (permitindo iframe da pré-visualização e imagens locais/Neon S3)
+  // Segurança HTTP com Helmet (permitindo iframe da pré-visualização e imagens locais/Cloudinary)
   app.use(
     helmet({
       frameguard: false,
