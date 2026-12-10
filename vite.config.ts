@@ -25,6 +25,13 @@ export default defineConfig(() => {
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
           }
+          // Copia a imagem OG genérica para /og-default.jpg na raiz do dist
+          // para que meta og:image do index.html funcione quando não há imagem de vaga.
+          const ogSrc = path.resolve(__dirname, 'src/assets/images/og_tuavaga_share_1796806691642.jpg');
+          const ogDest = path.resolve(distDir, 'og-default.jpg');
+          if (fs.existsSync(ogSrc) && !fs.existsSync(ogDest)) {
+            fs.copyFileSync(ogSrc, ogDest);
+          }
         },
       },
     ],

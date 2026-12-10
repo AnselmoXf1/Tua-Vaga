@@ -6,7 +6,7 @@ import { env } from './config/env.ts';
 import { getDb } from './db/database.ts';
 import { errorHandler } from './middlewares/errorHandler.ts';
 import v1Router from './routes/v1/index.ts';
-import { generateRobotsTxt, generateSitemapXml } from './services/seoService.ts';
+import { generateJobPrerenderHtml, generateRobotsTxt, generateSitemapXml } from './services/seoService.ts';
 import { getUploadsDirectory } from './services/uploadService.ts';
 
 export async function createApp(): Promise<Express> {
@@ -87,6 +87,25 @@ export async function createApp(): Promise<Express> {
     const baseUrl = process.env.FRONTEND_URL?.trim() ? env.frontendUrl : reqBase;
     res.header('Content-Type', 'text/plain; charset=utf-8');
     res.send(generateRobotsTxt(baseUrl));
+  });
+
+  // Prerender para crawlers/bots (WhatsApp, Facebook, Google, Telegram, etc.)
+  // O Netlify redireciona bots para cá via _redirects. Humanos recebem a SPA normal.
+  app.get('/vagas/:slug', async (req, res, next) => {
+    try {
+      const slug = String(req.params.slug || '').trim();
+      if (!slug || slug.length > 300) return next();
+      const html = await generateJobPrerenderHtml(slug);
+      if (!html) {
+        res.status(404).send('Vaga não encontrada.');
+        return;
+      }
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.setHeader('Cache-Control', 'public, max-age=300, stale-while-revalidate=3600');
+      res.send(html);
+    } catch (err) {
+      next(err);
+    }
   });
 
   // REST API v1

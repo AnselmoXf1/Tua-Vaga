@@ -75,13 +75,23 @@ export function JobDetailPage() {
 
   const jsonLd = useMemo(() => {
     if (!job) return null;
+    const pageUrl = typeof window !== 'undefined'
+      ? `${window.location.origin}/vagas/${job.slug}`
+      : `https://tuavaga.site/vagas/${job.slug}`;
     return {
       '@context': 'https://schema.org',
       '@type': 'JobPosting',
       title: job.title,
       description: job.description,
-      datePosted: job.publishedAt || undefined,
-      validThrough: job.applicationDeadline || undefined,
+      url: pageUrl,
+      identifier: {
+        '@type': 'PropertyValue',
+        name: job.organization,
+        value: job.slug,
+      },
+      ...(job.imageUrl ? { image: job.imageUrl } : {}),
+      ...(job.publishedAt ? { datePosted: job.publishedAt } : {}),
+      ...(job.applicationDeadline ? { validThrough: job.applicationDeadline } : {}),
       employmentType: job.opportunityType,
       hiringOrganization: {
         '@type': 'Organization',

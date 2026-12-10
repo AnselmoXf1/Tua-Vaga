@@ -62,7 +62,7 @@ Notas sobre o plano grátis do Render:
 4. DNS (mesmo sítio onde criaste o CNAME do api):
    - `tuavaga.site` A / ALIAS → aponta para o Netlify (o Netlify indica os valores; normalmente `75.2.60.5` ou ALIAS/flatten para `apex.netlify.com` via Netlify DNS)
    - `www` CNAME → `tuavaga.site`
-   - Sugestão: usar o Netlify DNS como nameservers do domínio — ele configura os A/CNAME automaticamente e depois adicionas o CNAME `api` para o Render lá.
+   - Sugestão: usar o Netlify DNS como nameservers do domínio — ele configura os A/CNAME automaticamente e depois adi0 00000000cionas o CNAME `api` para o Render lá.
 
 ## 4. Verificação
 
