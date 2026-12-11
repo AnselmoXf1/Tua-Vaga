@@ -6,15 +6,11 @@
   NODE_VERSION = "22"
   VITE_API_URL = "https://api.tuavaga.site"
 
-# Bots e crawlers (WhatsApp, Facebook, Google, Telegram, Twitter/X, LinkedIn, Slack)
-# vão ao backend que serve HTML com Open Graph correto.
-# O User-Agent está em lowercase no Netlify Edge.
-[[redirects]]
-  from = "/vagas/:slug"
-  to = "https://api.tuavaga.site/vagas/:slug"
-  status = 200
-  force = false
-  conditions = {User-Agent = ["facebookexternalhit", "whatsapp", "twitterbot", "linkedinbot", "telegrambot", "slackbot", "discordbot", "googlebot", "bingbot", "yandex", "applebot", "pinterestbot", "embedly", "quora link preview", "showyoubot", "outbrain", "vkshare", "w3c_validator", "redditbot"]}
+# Edge Function: inspecciona User-Agent e envia bots para o backend (prerender)
+# Humanos recebem a SPA normalmente. Definida em netlify/edge-functions/prerender.ts
+[[edge_functions]]
+  function = "prerender"
+  path = "/vagas/*"
 
 # Sitemap, robots.txt e ficheiro de verificação Google vêm do backend
 [[redirects]]
@@ -42,7 +38,6 @@
   to = "/index.html"
   status = 200
 
-# O backend não está no Netlify; API vive no Render (api.tuavaga.site)
 [[headers]]
   for = "/*"
   [headers.values]
