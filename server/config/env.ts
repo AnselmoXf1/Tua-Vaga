@@ -68,4 +68,7 @@ export const env = {
     email: process.env.ADMIN_EMAIL?.trim().toLowerCase() || '',
     password: process.env.ADMIN_PASSWORD || '',
   },
+  // Token de verificação do Google Search Console
+  // Ex.: para <meta name="google-site-verification" content="XXXXX" />
+  googleVerificationToken: process.env.GOOGLE_SITE_VERIFICATION?.trim() || '',
 };

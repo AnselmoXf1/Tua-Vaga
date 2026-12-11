@@ -6,7 +6,7 @@ import { env } from './config/env.ts';
 import { getDb } from './db/database.ts';
 import { errorHandler } from './middlewares/errorHandler.ts';
 import v1Router from './routes/v1/index.ts';
-import { generateJobPrerenderHtml, generateRobotsTxt, generateSitemapXml } from './services/seoService.ts';
+import { generateGoogleVerificationHtml, generateJobPrerenderHtml, generateRobotsTxt, generateSitemapXml, generateWebsiteJsonLd } from './services/seoService.ts';
 import { getUploadsDirectory } from './services/uploadService.ts';
 
 export async function createApp(): Promise<Express> {
@@ -88,6 +88,22 @@ export async function createApp(): Promise<Express> {
     res.header('Content-Type', 'text/plain; charset=utf-8');
     res.send(generateRobotsTxt(baseUrl));
   });
+
+  // JSON-LD do site (WebSite + SearchAction) — consumido pelo index.html via fetch
+  app.get('/api/v1/website-jsonld', (_req, res) => {
+    res.setHeader('Content-Type', 'application/json; charset=utf-8');
+    res.setHeader('Cache-Control', 'public, max-age=86400');
+    res.send(generateWebsiteJsonLd(env.frontendUrl));
+  });
+
+  // Ficheiro de verificação do Google Search Console
+  // Configura GOOGLE_SITE_VERIFICATION no Render com o token que o Google te dá.
+  if (env.googleVerificationToken) {
+    app.get(`/google${env.googleVerificationToken}.html`, (_req, res) => {
+      res.setHeader('Content-Type', 'text/html; charset=utf-8');
+      res.send(generateGoogleVerificationHtml(env.googleVerificationToken));
+    });
+  }
 
   // Prerender para crawlers/bots (WhatsApp, Facebook, Google, Telegram, etc.)
   // O Netlify redireciona bots para cá via _redirects. Humanos recebem a SPA normal.

@@ -97,6 +97,58 @@ Sitemap: ${cleanBase}/sitemap.xml
 `;
 }
 
+/**
+ * JSON-LD para o site inteiro (homepage).
+ * Inclui WebSite + SearchAction — faz o Google entender
+ * o campo de pesquisa e mostrar o "Sitelinks Search Box".
+ */
+export function generateWebsiteJsonLd(baseUrl: string): string {
+  const cleanBase = baseUrl.replace(/\/+$/, '');
+  const jsonLd = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebSite',
+        '@id': `${cleanBase}/#website`,
+        url: cleanBase,
+        name: 'Tuavaga.site',
+        description: 'Portal de oportunidades de emprego, estágios e bolsas em Moçambique.',
+        inLanguage: 'pt-MZ',
+        potentialAction: {
+          '@type': 'SearchAction',
+          target: {
+            '@type': 'EntryPoint',
+            urlTemplate: `${cleanBase}/vagas?q={search_term_string}`,
+          },
+          'query-input': 'required name=search_term_string',
+        },
+      },
+      {
+        '@type': 'Organization',
+        '@id': `${cleanBase}/#organization`,
+        name: 'Tuavaga.site',
+        url: cleanBase,
+        logo: {
+          '@type': 'ImageObject',
+          url: `${cleanBase}/assets/aistudio/file_000000002bec821090b1e6f99562a6ed_cc938852.webp`,
+        },
+        sameAs: [
+          'https://facebook.com/tuavaga',
+        ],
+      },
+    ],
+  };
+  return JSON.stringify(jsonLd);
+}
+
+/**
+ * Gera o conteúdo do ficheiro HTML de verificação do Google Search Console.
+ * O Google pede um ficheiro como "googleXXXXXXXX.html" na raiz do site.
+ */
+export function generateGoogleVerificationHtml(token: string): string {
+  return `google-site-verification: google${token}.html`;
+}
+
 interface JobForPrerender {
   title: string;
   slug: string;

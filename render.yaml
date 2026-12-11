@@ -19,6 +19,8 @@ services:
         sync: false
       - key: CLOUDINARY_URL
         sync: false
+      - key: GOOGLE_SITE_VERIFICATION
+        sync: false
       - key: APP_URL
         value: https://tuavaga.site
       - key: FRONTEND_URL
