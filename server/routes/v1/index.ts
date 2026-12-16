@@ -52,4 +52,9 @@ router.post('/uploads', requireAdmin, uploadLimiter, upload.single('image'), ctr
 router.get('/analytics/dashboard', requireAdmin, ctrl.analyticsDashboardController);
 router.put('/admin/settings', requireAdmin, ctrl.updateSettingsController);
 
+// Web Push
+router.get('/push/vapid-public-key', ctrl.getVapidPublicKeyController);
+router.post('/push/subscribe', ctrl.subscribePushController);
+router.delete('/push/subscribe', ctrl.unsubscribePushController);
+
 export default router;

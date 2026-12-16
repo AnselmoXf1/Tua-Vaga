@@ -3,6 +3,7 @@ import { getDb } from '../db/database.ts';
 import { AppError } from '../middlewares/errorHandler.ts';
 import { sanitizeMultilineText, sanitizePlainText } from '../utils/sanitize.ts';
 import { generateUniqueSlug } from '../utils/slug.ts';
+import { broadcastPushNotification } from './pushService.ts';
 import type { JobStatus, OpportunityType, WorkMode } from '../../src/shared/constants.ts';
 
 export interface PublicJobDTO {
@@ -430,7 +431,18 @@ export async function createJob(input: JobInputData): Promise<AdminJobDTO> {
     ]
   );
 
-  return getAdminJobById(id);
+  const created = await getAdminJobById(id);
+
+  // Notifica subscritores quando a vaga é publicada directamente
+  if (input.status === 'PUBLISHED') {
+    broadcastPushNotification({
+      title: `Nova vaga: ${created.title}`,
+      body: `${created.organization} · ${created.location}, ${created.province}`,
+      url: `https://tuavaga.site/vagas/${created.slug}`,
+    }).catch((e) => console.error('[push] createJob:', e));
+  }
+
+  return created;
 }
 
 export async function updateJob(id: string, input: JobInputData): Promise<AdminJobDTO> {
@@ -463,6 +475,8 @@ export async function updateJob(id: string, input: JobInputData): Promise<AdminJ
   const nowIso = new Date().toISOString();
   const publishedAt =
     input.status === 'PUBLISHED' && !existing.published_at ? nowIso : existing.published_at;
+  // Detecta se esta acção publica a vaga pela primeira vez
+  const isFirstPublish = input.status === 'PUBLISHED' && !existing.published_at;
 
   if (slug) {
     await db.execute(
@@ -529,7 +543,15 @@ export async function updateJob(id: string, input: JobInputData): Promise<AdminJ
     );
   }
 
-  return getAdminJobById(id);
+  const updated = await getAdminJobById(id);
+  if (isFirstPublish) {
+    broadcastPushNotification({
+      title: `Nova vaga: ${updated.title}`,
+      body: `${updated.organization} · ${updated.location}, ${updated.province}`,
+      url: `https://tuavaga.site/vagas/${updated.slug}`,
+    }).catch((e) => console.error('[push] updateJob:', e));
+  }
+  return updated;
 }
 
 export async function updateJobStatus(id: string, status: JobStatus): Promise<AdminJobDTO> {
@@ -553,7 +575,15 @@ export async function updateJobStatus(id: string, status: JobStatus): Promise<Ad
     [status, publishedAt, nowIso, id]
   );
 
-  return getAdminJobById(id);
+  const updated = await getAdminJobById(id);
+  if (status === 'PUBLISHED' && !existing.published_at) {
+    broadcastPushNotification({
+      title: `Nova vaga: ${updated.title}`,
+      body: `${updated.organization} · ${updated.location}, ${updated.province}`,
+      url: `https://tuavaga.site/vagas/${updated.slug}`,
+    }).catch((e) => console.error('[push] updateJobStatus:', e));
+  }
+  return updated;
 }
 
 export async function deleteJob(id: string): Promise<void> {

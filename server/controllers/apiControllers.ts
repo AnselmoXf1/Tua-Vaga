@@ -7,6 +7,8 @@ import * as categoryService from '../services/categoryService.ts';
 import * as jobService from '../services/jobService.ts';
 import * as settingsService from '../services/settingsService.ts';
 import * as uploadService from '../services/uploadService.ts';
+import * as pushService from '../services/pushService.ts';
+import { env } from '../config/env.ts';
 import {
   categorySchema,
   contactMessageSchema,
@@ -272,6 +274,40 @@ export async function submitContactController(req: Request, res: Response, next:
       data: saved,
       message: 'Mensagem recebida com sucesso. A nossa equipa responderá em breve.',
     });
+  } catch (err) {
+    next(err);
+  }
+}
+
+// --- WEB PUSH CONTROLLERS ---
+
+export function getVapidPublicKeyController(_req: Request, res: Response) {
+  if (!env.vapidPublicKey) {
+    res.status(503).json({ success: false, error: 'Push notifications não configuradas.' });
+    return;
+  }
+  res.json({ success: true, data: { publicKey: env.vapidPublicKey } });
+}
+
+export async function subscribePushController(req: Request, res: Response, next: NextFunction) {
+  try {
+    const { endpoint, keys } = req.body as { endpoint?: string; keys?: { p256dh?: string; auth?: string } };
+    if (!endpoint || !keys?.p256dh || !keys?.auth) {
+      throw new AppError('Dados de subscrição inválidos.', 400, 'INVALID_SUBSCRIPTION');
+    }
+    await pushService.saveSubscription({ endpoint, keys: { p256dh: keys.p256dh, auth: keys.auth } });
+    res.status(201).json({ success: true });
+  } catch (err) {
+    next(err);
+  }
+}
+
+export async function unsubscribePushController(req: Request, res: Response, next: NextFunction) {
+  try {
+    const { endpoint } = req.body as { endpoint?: string };
+    if (!endpoint) throw new AppError('Endpoint em falta.', 400, 'MISSING_ENDPOINT');
+    await pushService.removeSubscription(endpoint);
+    res.json({ success: true });
   } catch (err) {
     next(err);
   }

@@ -71,4 +71,7 @@ export const env = {
   // Token de verificação do Google Search Console
   // Ex.: para <meta name="google-site-verification" content="XXXXX" />
   googleVerificationToken: process.env.GOOGLE_SITE_VERIFICATION?.trim() || '',
+  // VAPID para Web Push Notifications
+  vapidPublicKey: process.env.VAPID_PUBLIC_KEY?.trim() || '',
+  vapidPrivateKeyPem: (process.env.VAPID_PRIVATE_KEY_PEM?.trim() || '').replace(/\\n/g, '\n'),
 };
