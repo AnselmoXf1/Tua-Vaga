@@ -19,6 +19,7 @@ import {
   buildWhatsappShareUrl,
   formatDatePt,
 } from '../lib/formatters.ts';
+import { trackApplyClick, trackJobView, trackShare } from '../lib/analytics.ts';
 import { getOpportunityTypeLabel, getWorkModeLabel } from '../shared/constants.ts';
 import type { PublicJob } from '../types/index.ts';
 
@@ -59,6 +60,14 @@ export function JobDetailPage() {
         if (!mounted) return;
         setJob(res.data.data.job);
         setRelated(res.data.data.related || []);
+        // Evento de visualização de vaga para GA4
+        trackJobView({
+          slug: res.data.data.job.slug,
+          title: res.data.data.job.title,
+          organization: res.data.data.job.organization,
+          category: res.data.data.job.category.name,
+          province: res.data.data.job.province,
+        });
       })
       .catch((err) => {
         if (!mounted) return;
@@ -114,6 +123,7 @@ export function JobDetailPage() {
       await navigator.clipboard.writeText(window.location.href);
       setCopied(true);
       setTimeout(() => setCopied(false), 2500);
+      if (job) trackShare({ slug: job.slug, title: job.title }, 'copy');
     } catch {
       // Clipboard API unavailable
     }
@@ -297,6 +307,7 @@ export function JobDetailPage() {
                   href={job.applicationUrl}
                   target="_blank"
                   rel="noopener noreferrer"
+                  onClick={() => trackApplyClick({ slug: job.slug, title: job.title, organization: job.organization })}
                   className="w-full inline-flex items-center justify-center gap-2 rounded-lg bg-[#16A36A] px-5 py-3 text-sm font-semibold text-white hover:bg-[#148c5b] transition-colors"
                 >
                   Candidatar-se agora
@@ -328,6 +339,7 @@ export function JobDetailPage() {
                     href={buildWhatsappShareUrl(job.title, job.organization, currentUrl)}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() => trackShare({ slug: job.slug, title: job.title }, 'whatsapp')}
                     className="inline-flex items-center justify-center rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-[#12345A] hover:bg-[#EAF3FF] hover:border-[#1769D2]/40 transition-colors"
                   >
                     WhatsApp
@@ -336,6 +348,7 @@ export function JobDetailPage() {
                     href={buildFacebookShareUrl(currentUrl)}
                     target="_blank"
                     rel="noopener noreferrer"
+                    onClick={() => trackShare({ slug: job.slug, title: job.title }, 'facebook')}
                     className="inline-flex items-center justify-center rounded-lg border border-slate-200 px-3 py-2 text-xs font-medium text-[#12345A] hover:bg-[#EAF3FF] hover:border-[#1769D2]/40 transition-colors"
                   >
                     Facebook

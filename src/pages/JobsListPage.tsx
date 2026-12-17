@@ -5,6 +5,7 @@ import { JobCard } from '../components/JobCard.tsx';
 import { SeoHead } from '../components/SeoHead.tsx';
 import { SkeletonCard } from '../components/SkeletonCard.tsx';
 import { api, extractApiError } from '../lib/api.ts';
+import { trackSearch } from '../lib/analytics.ts';
 import { MOZAMBIQUE_PROVINCES, OPPORTUNITY_TYPES } from '../shared/constants.ts';
 import type { Category, Pagination, PublicJob } from '../types/index.ts';
 
@@ -96,7 +97,9 @@ export function JobsListPage() {
 
   function handleSearchSubmit(e: FormEvent) {
     e.preventDefault();
-    updateParam('search', searchInput.trim());
+    const term = searchInput.trim();
+    if (term) trackSearch(term);
+    updateParam('search', term);
   }
 
   function clearFilters() {

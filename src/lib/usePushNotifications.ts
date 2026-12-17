@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react';
 import { api } from './api.ts';
+import { trackPushSubscribe } from './analytics.ts';
 
 type PermissionState = 'default' | 'granted' | 'denied' | 'unsupported';
 
@@ -67,6 +68,7 @@ export function usePushNotifications(): UsePushResult {
       });
 
       setIsSubscribed(true);
+      trackPushSubscribe();
     } catch (e) {
       console.error('[push] Subscrição falhou:', e);
     } finally {
