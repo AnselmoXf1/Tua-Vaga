@@ -5,6 +5,7 @@ import { api } from '../lib/api.ts';
 import type { SiteSettings } from '../types/index.ts';
 import { Logo } from './Logo.tsx';
 import { PushNotificationPopup } from './PushNotificationBar.tsx';
+import { CookieConsent } from './CookieConsent.tsx';
 
 export function PublicLayout() {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -37,6 +38,7 @@ export function PublicLayout() {
   return (
     <div className="min-h-screen flex flex-col bg-white text-[#12345A]">
       <PushNotificationPopup />
+      <CookieConsent />
       <header className="sticky top-0 z-40 bg-white/95 backdrop-blur border-b border-slate-200">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 h-16 flex items-center justify-between gap-8">
           <Link to="/" className="focus:outline-none focus-visible:ring-2 focus-visible:ring-[#1769D2] rounded-md">
