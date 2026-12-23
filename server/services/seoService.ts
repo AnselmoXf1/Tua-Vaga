@@ -265,11 +265,23 @@ export async function generateJobPrerenderHtml(slug: string): Promise<string | n
   <!-- JSON-LD: JobPosting (indexação rica Google) -->
   <script type="application/ld+json">${JSON.stringify(jsonLd)}</script>
 
-  <!-- Redirecionar humanos imediatamente para a SPA -->
-  <meta http-equiv="refresh" content="0;url=${escapeHtml(pageUrl)}" />
+  <!-- Redirecionar humanos para a SPA via JavaScript (crawlers ignoram JS) -->
+  <script>
+    if (typeof window !== 'undefined' && navigator.userAgent && !/(googlebot|bingbot|yandex|facebookexternalhit|whatsapp|telegrambot|twitterbot|linkedinbot|slackbot|discordbot)/i.test(navigator.userAgent)) {
+      window.location.replace("${escapeHtml(pageUrl)}");
+    }
+  </script>
 </head>
 <body>
-  <p>A redirecionar para <a href="${escapeHtml(pageUrl)}">${title}</a>…</p>
+  <main>
+    <h1>${escapeHtml(row.title)}</h1>
+    <p><strong>Organização:</strong> ${escapeHtml(row.organization)}</p>
+    <p><strong>Localização:</strong> ${escapeHtml(row.location)}, ${escapeHtml(row.province)}</p>
+    <p><strong>Tipo:</strong> ${escapeHtml(row.opportunity_type)}</p>
+    ${row.application_deadline ? `<p><strong>Prazo:</strong> ${escapeHtml(row.application_deadline)}</p>` : ''}
+    <p>${escapeHtml(buildDescription(row.description, 500))}</p>
+    <a href="${escapeHtml(pageUrl)}">Ver vaga completa em Tuavaga.site</a>
+  </main>
 </body>
 </html>`;
 }

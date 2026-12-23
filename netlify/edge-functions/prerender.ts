@@ -11,8 +11,11 @@
 const BOT_PATTERNS = [
   'googlebot',
   'google-inspectiontool',
+  'apis-google',
   'adsbot-google',
+  'mediapartners-google',
   'facebookexternalhit',
+  'facebookcatalog',
   'whatsapp',
   'twitterbot',
   'linkedinbot',
@@ -30,6 +33,9 @@ const BOT_PATTERNS = [
   'rogerbot',
   'semrushbot',
   'ahrefsbot',
+  'mj12bot',
+  'ia_archiver',
+  'screaming frog',
 ];
 
 const BACKEND = 'https://api.tuavaga.site';
