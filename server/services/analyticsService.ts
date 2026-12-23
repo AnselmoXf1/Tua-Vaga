@@ -31,22 +31,25 @@ export async function getDashboardAnalytics() {
   const weekStart     = new Date(todayStart); weekStart.setDate(weekStart.getDate() - 7);
   const prevWeekStart = new Date(weekStart);  prevWeekStart.setDate(prevWeekStart.getDate() - 7);
 
-  const viewsToday = await db.queryOne<{ n: number | string }>(
+  const viewsToday = (await db.queryOne<{ n: number | string }>(
     `SELECT COUNT(*) as n FROM job_views WHERE viewed_at >= ?`,
     [todayStart.toISOString()]
-  );
-  const viewsYesterday = await db.queryOne<{ n: number | string }>(
+  )) || { n: 0 };
+  
+  const viewsYesterday = (await db.queryOne<{ n: number | string }>(
     `SELECT COUNT(*) as n FROM job_views WHERE viewed_at >= ? AND viewed_at < ?`,
     [yesterdayStart.toISOString(), todayStart.toISOString()]
-  );
-  const viewsThisWeek = await db.queryOne<{ n: number | string }>(
+  )) || { n: 0 };
+  
+  const viewsThisWeek = (await db.queryOne<{ n: number | string }>(
     `SELECT COUNT(*) as n FROM job_views WHERE viewed_at >= ?`,
     [weekStart.toISOString()]
-  );
-  const viewsLastWeek = await db.queryOne<{ n: number | string }>(
+  )) || { n: 0 };
+  
+  const viewsLastWeek = (await db.queryOne<{ n: number | string }>(
     `SELECT COUNT(*) as n FROM job_views WHERE viewed_at >= ? AND viewed_at < ?`,
     [prevWeekStart.toISOString(), weekStart.toISOString()]
-  );
+  )) || { n: 0 };
 
   // ── Vagas prestes a expirar (prazo nos próximos 3 dias) ───────────────────
   const in3Days = new Date(todayStart); in3Days.setDate(in3Days.getDate() + 3);
@@ -64,26 +67,32 @@ export async function getDashboardAnalytics() {
   `, [todayStart.toISOString().slice(0,10), in3Days.toISOString().slice(0,10)]);
 
   // ── Vagas expiradas sem encerrar ───────────────────────────────────────────
-  const expiredCount = await db.queryOne<{ n: number | string }>(`
+  const expiredCount = (await db.queryOne<{ n: number | string }>(`
     SELECT COUNT(*) as n FROM jobs
     WHERE status = 'PUBLISHED'
       AND application_deadline IS NOT NULL
       AND application_deadline < ?
-  `, [todayStart.toISOString().slice(0,10)]);
+  `, [todayStart.toISOString().slice(0,10)])) || { n: 0 };
 
   // ── Tempo médio no ar (dias entre published_at e updated_at para CLOSED) ──
-  const avgTimeRaw = await db.queryOne<{ avg_days: number | string | null }>(`
+  const avgTimeRaw = (await db.queryOne<{ avg_days: number | string | null }>(`
     SELECT AVG(
       CAST((julianday(updated_at) - julianday(published_at)) AS REAL)
     ) as avg_days
     FROM jobs
     WHERE status = 'CLOSED' AND published_at IS NOT NULL
-  `);
+  `)) || { avg_days: null };
 
   // ── Subscrições push activas ───────────────────────────────────────────────
-  const pushCount = await db.queryOne<{ n: number | string }>(
-    'SELECT COUNT(*) as n FROM push_subscriptions'
-  );
+  let pushCount: { n: number | string } = { n: 0 };
+  try {
+    const result = await db.queryOne<{ n: number | string }>(
+      'SELECT COUNT(*) as n FROM push_subscriptions'
+    );
+    if (result) pushCount = result;
+  } catch (err) {
+    // Tabela pode não existir ainda - mantém valor padrão
+  }
 
   // ── Por tipo de oportunidade ───────────────────────────────────────────────
   const byTypeRaw = await db.queryAll<{ label: string; count: number | string }>(`
