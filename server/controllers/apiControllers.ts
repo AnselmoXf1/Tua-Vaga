@@ -245,6 +245,17 @@ export async function analyticsDashboardController(_req: Request, res: Response,
   }
 }
 
+export async function exportCsvController(_req: Request, res: Response, next: NextFunction) {
+  try {
+    const csv = await analyticsService.getJobsCsv();
+    res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+    res.setHeader('Content-Disposition', `attachment; filename="tuavaga-vagas-${new Date().toISOString().slice(0, 10)}.csv"`);
+    res.send(csv);
+  } catch (err) {
+    next(err);
+  }
+}
+
 // --- SETTINGS & CONTACT CONTROLLERS ---
 export async function getPublicSettingsController(_req: Request, res: Response, next: NextFunction) {
   try {

@@ -50,6 +50,7 @@ router.delete('/admin/categories/:id', requireAdmin, ctrl.deleteCategoryControll
 
 router.post('/uploads', requireAdmin, uploadLimiter, upload.single('image'), ctrl.uploadImageController);
 router.get('/analytics/dashboard', requireAdmin, ctrl.analyticsDashboardController);
+router.get('/analytics/export-csv', requireAdmin, ctrl.exportCsvController);
 router.put('/admin/settings', requireAdmin, ctrl.updateSettingsController);
 
 // Web Push

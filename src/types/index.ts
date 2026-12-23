@@ -81,6 +81,23 @@ export interface DashboardAnalytics {
     archivedJobs: number;
     totalViews: number;
   };
+  trends: {
+    viewsToday: number;
+    viewsYesterday: number;
+    viewsThisWeek: number;
+    viewsLastWeek: number;
+  };
+  expiring: Array<{
+    id: string;
+    title: string;
+    slug: string;
+    organization: string;
+    province: string;
+    applicationDeadline: string;
+  }>;
+  expiredWithoutClose: number;
+  avgDaysOnAir: number | null;
+  pushSubscriptions: number;
   recentJobs: Array<{
     id: string;
     title: string;
@@ -92,6 +109,7 @@ export interface DashboardAnalytics {
     createdAt: string;
     categoryName: string;
     viewsCount: number;
+    applicationDeadline: string | null;
   }>;
   topViewedJobs: Array<{
     id: string;
@@ -105,6 +123,7 @@ export interface DashboardAnalytics {
   charts: {
     byCategory: Array<{ label: string; count: number }>;
     byProvince: Array<{ label: string; count: number }>;
+    byType: Array<{ label: string; count: number }>;
     viewsTimeline: Array<{ date: string; views: number }>;
   };
 }
