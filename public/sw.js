@@ -2,13 +2,13 @@
 // Recebe notificações push e abre a vaga quando o utilizador clica.
 
 // ── Monetag (anúncios push) ────────────────────────────────────────────────
-// Configuração exigida pelo script da Monetag antes do importScripts.
+// Zona 12602002 — Push Notifications (domínio 5gvci.com)
 self.options = {
-  "domain": "3nbf4.com",
-  "zoneId": 12601787
+  "domain": "5gvci.com",
+  "zoneId": 12602002
 }
 self.lary = ""
-importScripts('https://3nbf4.com/act/files/service-worker.min.js?r=sw')
+importScripts('https://5gvci.com/act/files/service-worker.min.js?r=sw')
 // ── Fim Monetag ────────────────────────────────────────────────────────────
 
 self.addEventListener('push', (event) => {
