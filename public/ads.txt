@@ -1,0 +1,4 @@
+# ads.txt — Tuavaga.site
+# Copia para aqui a linha exacta que a dashboard da Monetag mostra em
+# "Site → ads.txt" (formato: google.com, pub-0000000000000000, DIRECT, f08c47fec0942fa0).
+# Sem este ficheiro preenchido, a Monetag pode recusar servir anúncios no domínio.

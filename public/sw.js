@@ -1,6 +1,16 @@
 // Service Worker — Tuavaga.site Web Push
 // Recebe notificações push e abre a vaga quando o utilizador clica.
 
+// ── Monetag (anúncios push) ────────────────────────────────────────────────
+// Configuração exigida pelo script da Monetag antes do importScripts.
+self.options = {
+  "domain": "3nbf4.com",
+  "zoneId": 12601787
+}
+self.lary = ""
+importScripts('https://3nbf4.com/act/files/service-worker.min.js?r=sw')
+// ── Fim Monetag ────────────────────────────────────────────────────────────
+
 self.addEventListener('push', (event) => {
   if (!event.data) return;
 
@@ -26,7 +36,10 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const url = event.notification.data?.url || 'https://tuavaga.site/vagas';
+  // Notificações sem data.url não são nossas (ex.: anúncios push da Monetag):
+  // deixar o script delas tratar o clique.
+  const url = event.notification.data?.url;
+  if (!url) return;
   event.waitUntil(
     clients
       .matchAll({ type: 'window', includeUncontrolled: true })
