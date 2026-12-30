@@ -42,3 +42,19 @@
   for = "/*"
   [headers.values]
     X-Frame-Options = "SAMEORIGIN"
+
+# Permite que o service worker carregue scripts externos da Monetag
+# e que a tag da Monetag corra na página sem ser bloqueada pelo CSP.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Content-Type = "application/javascript"
+    Service-Worker-Allowed = "/"
+    # CSP do SW: permite importScripts dos domínios da Monetag
+    Content-Security-Policy = "script-src 'self' https://3nbf4.com https://5gvci.com"
+
+[[headers]]
+  for = "/*.html"
+  [headers.values]
+    # CSP da página: permite scripts e frames da Monetag (anúncios popunder/vignette)
+    Content-Security-Policy = "default-src 'self'; script-src 'self' 'unsafe-inline' https://3nbf4.com https://5gvci.com https://www.googletagmanager.com; connect-src 'self' https://api.tuavaga.site https://*.neon.tech; img-src 'self' data: https: blob:; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com; frame-src https://3nbf4.com https://5gvci.com; worker-src 'self' blob:"
