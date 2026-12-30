@@ -42,7 +42,7 @@ export async function createApp(): Promise<Express> {
   app.use(
     cors({
       origin: (origin, callback) => {
-        if (!origin || allowedOrigins.has(origin) || origin.endsWith('.run.app')) {
+        if (!origin || allowedOrigins.has(origin) || origin.endsWith('.run.app') || origin.endsWith('.vercel.app')) {
           callback(null, true);
           return;
         }

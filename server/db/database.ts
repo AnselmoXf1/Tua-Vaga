@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
-import { DatabaseSync } from 'node:sqlite';
+import type { DatabaseSync } from 'node:sqlite';
 import bcrypt from 'bcryptjs';
 import { Pool } from 'pg';
 import { INITIAL_CATEGORIES } from '../../src/shared/constants.ts';
@@ -33,7 +33,9 @@ function resolveSqlitePath(): string {
   if (custom) {
     return custom;
   }
-  const dataDir = path.resolve(process.cwd(), 'data');
+  // Na Vercel o sistema de ficheiros da função é apenas de leitura: usar /tmp.
+  const baseDir = process.env.VERCEL ? '/tmp' : process.cwd();
+  const dataDir = path.join(baseDir, 'data');
   if (!fs.existsSync(dataDir)) {
     fs.mkdirSync(dataDir, { recursive: true });
   }
@@ -47,6 +49,13 @@ function getCurrentModeKey(): string {
   }
   if (env.databaseUrl) {
     return `pg:${env.databaseUrl}`;
+  }
+  // Na Vercel não existe disco persistente: o SQLite apagaria os dados entre
+  // invocações. Exigir PostgreSQL (Neon) em produção serverless.
+  if (process.env.VERCEL) {
+    throw new Error(
+      'DATABASE_URL (PostgreSQL/Neon) é obrigatório na Vercel — o SQLite local não persiste em funções serverless.'
+    );
   }
   return `sqlite:${resolveSqlitePath()}`;
 }
@@ -136,6 +145,9 @@ async function initializeClient(modeKey: string): Promise<DbClient> {
     }
   }
 
+  // Import dinâmico: evita falhar no arranque em runtimes sem `node:sqlite`
+  // (funções serverless da Vercel) quando o PostgreSQL está em uso.
+  const { DatabaseSync } = await import('node:sqlite');
   const db = new DatabaseSync(targetPath);
   db.exec('PRAGMA foreign_keys = ON;');
   if (targetPath !== ':memory:') {

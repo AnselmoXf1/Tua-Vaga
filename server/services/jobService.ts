@@ -433,9 +433,10 @@ export async function createJob(input: JobInputData): Promise<AdminJobDTO> {
 
   const created = await getAdminJobById(id);
 
-  // Notifica subscritores quando a vaga é publicada directamente
+  // Notifica subscritores quando a vaga é publicada directamente.
+  // Await garantido: em serverless (Vercel) o trabalho pós-resposta é cortado.
   if (input.status === 'PUBLISHED') {
-    broadcastPushNotification({
+    await broadcastPushNotification({
       title: `Nova vaga: ${created.title}`,
       body: `${created.organization} · ${created.location}, ${created.province}`,
       url: `https://tuavaga.site/vagas/${created.slug}`,
@@ -545,7 +546,7 @@ export async function updateJob(id: string, input: JobInputData): Promise<AdminJ
 
   const updated = await getAdminJobById(id);
   if (isFirstPublish) {
-    broadcastPushNotification({
+    await broadcastPushNotification({
       title: `Nova vaga: ${updated.title}`,
       body: `${updated.organization} · ${updated.location}, ${updated.province}`,
       url: `https://tuavaga.site/vagas/${updated.slug}`,
@@ -577,7 +578,7 @@ export async function updateJobStatus(id: string, status: JobStatus): Promise<Ad
 
   const updated = await getAdminJobById(id);
   if (status === 'PUBLISHED' && !existing.published_at) {
-    broadcastPushNotification({
+    await broadcastPushNotification({
       title: `Nova vaga: ${updated.title}`,
       body: `${updated.organization} · ${updated.location}, ${updated.province}`,
       url: `https://tuavaga.site/vagas/${updated.slug}`,

@@ -67,31 +67,44 @@ export async function broadcastPushNotification(payload: PushPayload): Promise<v
   const subject = `mailto:${env.adminBootstrap.email || 'admin@tuavaga.site'}`;
   const bodyStr = JSON.stringify(payload);
 
-  const results = await Promise.allSettled(
-    subs.map(async (s) => {
-      const url = new URL(s.endpoint);
-      const audience = `${url.protocol}//${url.host}`;
-      const jwt = buildVapidJwt(audience, env.vapidPrivateKeyPem, subject);
+  // Em serverless a função tem prazo de execução: enviar em blocos e parar
+  // quando o orçamento de tempo (~45s) esgotar. Subscrições restantes serão
+  // notificadas na publicação seguinte.
+  const deadline = Date.now() + 45_000;
+  const CHUNK_SIZE = 40;
+  let ok = 0;
 
-      const res = await fetch(s.endpoint, {
-        method: 'POST',
-        headers: {
-          'Authorization': `vapid t=${jwt},k=${env.vapidPublicKey}`,
-          'Content-Type': 'application/json',
-          'TTL': '86400',
-        },
-        body: bodyStr,
-        signal: AbortSignal.timeout(10_000),
-      });
+  for (let i = 0; i < subs.length; i += CHUNK_SIZE) {
+    if (Date.now() > deadline) break;
+    const chunk = subs.slice(i, i + CHUNK_SIZE);
 
-      // 410 Gone = subscrição expirou, remove
-      if (res.status === 410) {
-        await removeSubscription(s.endpoint);
-      }
-      return res.status;
-    })
-  );
+    const results = await Promise.allSettled(
+      chunk.map(async (s) => {
+        const url = new URL(s.endpoint);
+        const audience = `${url.protocol}//${url.host}`;
+        const jwt = buildVapidJwt(audience, env.vapidPrivateKeyPem, subject);
 
-  const ok = results.filter((r) => r.status === 'fulfilled').length;
+        const res = await fetch(s.endpoint, {
+          method: 'POST',
+          headers: {
+            'Authorization': `vapid t=${jwt},k=${env.vapidPublicKey}`,
+            'Content-Type': 'application/json',
+            'TTL': '86400',
+          },
+          body: bodyStr,
+          signal: AbortSignal.timeout(10_000),
+        });
+
+        // 410 Gone = subscrição expirou, remove
+        if (res.status === 410) {
+          await removeSubscription(s.endpoint);
+        }
+        return res.status;
+      })
+    );
+
+    ok += results.filter((r) => r.status === 'fulfilled').length;
+  }
+
   console.log(`[push] Enviado a ${ok}/${subs.length} subscrições.`);
 }

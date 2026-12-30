@@ -4,7 +4,11 @@ import path from 'node:path';
 import { env } from '../config/env.ts';
 import { AppError } from '../middlewares/errorHandler.ts';
 
-const UPLOADS_DIR = path.resolve(process.cwd(), 'uploads');
+// Na Vercel o filesystem é só de leitura: /tmp é o único sítio gravável.
+const UPLOADS_DIR = path.resolve(
+  process.env.VERCEL ? '/tmp' : process.cwd(),
+  'uploads'
+);
 const ALLOWED_MIMES: Record<string, string> = {
   'image/jpeg': 'jpg',
   'image/png': 'png',
