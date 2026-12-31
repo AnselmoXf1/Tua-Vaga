@@ -144,11 +144,6 @@ export function PublicLayout() {
                   Contactos
                 </Link>
               </li>
-              <li>
-                <Link to="/admin/login" className="hover:text-white transition-colors">
-                  Área administrativa
-                </Link>
-              </li>
             </ul>
           </div>
 
