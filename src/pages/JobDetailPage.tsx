@@ -10,6 +10,7 @@ import {
   Share2,
 } from 'lucide-react';
 import { Link, useParams } from 'react-router-dom';
+import { HilltopsAd } from '../components/HilltopsAd.tsx';
 import { JobCard } from '../components/JobCard.tsx';
 import { JobImage } from '../components/JobImage.tsx';
 import { SeoHead } from '../components/SeoHead.tsx';
@@ -224,6 +225,9 @@ export function JobDetailPage() {
       </div>
 
       <div className="mx-auto max-w-5xl px-4 sm:px-6 py-10">
+        {/* Anúncio Hilltops — logo acima do conteúdo da vaga */}
+        <HilltopsAd />
+
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
           {/* Conteúdo principal */}
           <div className="lg:col-span-8 space-y-8">
@@ -379,6 +383,8 @@ export function JobDetailPage() {
         {/* Oportunidades relacionadas */}
         {related.length > 0 && (
           <section className="mt-16 border-t border-slate-200 pt-12">
+            {/* Anúncio Hilltops — antes das vagas relacionadas */}
+            <HilltopsAd />
             <h2 className="font-display text-2xl font-bold text-[#12345A]">
               Oportunidades relacionadas
             </h2>

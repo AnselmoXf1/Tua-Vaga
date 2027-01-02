@@ -1,6 +1,7 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { ArrowRight, Briefcase, Search } from 'lucide-react';
 import { Link, useNavigate } from 'react-router-dom';
+import { HilltopsAd } from '../components/HilltopsAd.tsx';
 import { JobCard } from '../components/JobCard.tsx';
 import { SeoHead } from '../components/SeoHead.tsx';
 import { SkeletonCard } from '../components/SkeletonCard.tsx';
@@ -130,6 +131,11 @@ export function HomePage() {
         </div>
       </section>
 
+      {/* Anúncio Hilltops — após hero, alta visibilidade */}
+      <div className="mx-auto max-w-6xl px-4 sm:px-6 pt-6">
+        <HilltopsAd />
+      </div>
+
       {/* Categorias Profissionais */}
       <section className="mx-auto max-w-6xl px-4 sm:px-6 py-16">
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200 pb-5">
@@ -208,6 +214,8 @@ export function HomePage() {
 
       {/* Oportunidades Recentes */}
       <section className="mx-auto max-w-6xl px-4 sm:px-6 py-16">
+        {/* Anúncio Hilltops — entre destaque e recentes */}
+        <HilltopsAd />
         <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4 border-b border-slate-200 pb-5">
           <div>
             <h2 className="font-display text-2xl sm:text-3xl font-bold text-[#12345A] tracking-tight">

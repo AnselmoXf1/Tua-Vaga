@@ -1,6 +1,7 @@
 import { FormEvent, useEffect, useState } from 'react';
 import { ChevronLeft, ChevronRight, RotateCcw, Search, SlidersHorizontal } from 'lucide-react';
 import { useSearchParams } from 'react-router-dom';
+import { HilltopsAd } from '../components/HilltopsAd.tsx';
 import { JobCard } from '../components/JobCard.tsx';
 import { SeoHead } from '../components/SeoHead.tsx';
 import { SkeletonCard } from '../components/SkeletonCard.tsx';
@@ -230,6 +231,9 @@ export function JobsListPage() {
 
       {/* Resultados */}
       <div className="mx-auto max-w-6xl px-4 sm:px-6 py-10">
+        {/* Anúncio Hilltops — topo dos resultados, primeira coisa vista */}
+        <HilltopsAd />
+
         <div className="flex flex-wrap items-center justify-between gap-4 pb-6 border-b border-slate-200">
           <div className="flex items-center gap-2 text-sm text-[#64748B]">
             <SlidersHorizontal className="h-4 w-4 text-[#1769D2]" aria-hidden="true" />
